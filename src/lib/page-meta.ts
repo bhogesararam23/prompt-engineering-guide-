@@ -1,4 +1,5 @@
 import { lessons } from "../data/lessons";
+import { taskGuides } from "../data/task-guides";
 import { routeHref, type RouteState, type View } from "./route";
 
 /** Shared page identity and route-level metadata contract for the single-page guide. */
@@ -85,6 +86,21 @@ export function buildPageMeta({ origin, route }: BuildPageMetaInput): PageMeta {
       return {
         title: lesson.title + " · " + SITE_TITLE,
         description: lesson.summary,
+        canonicalPath: path,
+        canonicalUrl: canonicalUrl(origin, href),
+        robots: "index,follow",
+        ogType: "article"
+      };
+    }
+  }
+  if (route.view === "tasks" && route.taskId) {
+    const task = taskGuides.find((item) => item.id === route.taskId);
+    if (task) {
+      const href = routeHref({ view: "tasks", taskId: task.id });
+      const path = canonicalPath(href);
+      return {
+        title: task.title + " · Learn by task · " + SITE_TITLE,
+        description: task.need + " " + task.recommendation,
         canonicalPath: path,
         canonicalUrl: canonicalUrl(origin, href),
         robots: "index,follow",

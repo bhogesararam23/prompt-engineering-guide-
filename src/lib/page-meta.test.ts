@@ -59,6 +59,28 @@ describe("lesson route metadata", () => {
   });
 });
 
+describe("task scenario route metadata", () => {
+  const origin = "https://example.org";
+
+  it("publishes a unique title, need, canonical task URL, and article type", () => {
+    expect(buildPageMeta({ origin, route: parseRoute("?view=tasks&task=classify-text") })).toMatchObject({
+      title: "Classify or label text · Learn by task · " + SITE_TITLE,
+      description: "Assign consistent labels to reviews, feedback, or short messages. Start with a direct instruction and a small, fixed label set.",
+      canonicalPath: "/?view=tasks&task=classify-text",
+      canonicalUrl: "https://example.org/?view=tasks&task=classify-text",
+      robots: "index,follow",
+      ogType: "article"
+    });
+  });
+
+  it("keeps the task list metadata for unknown scenario IDs", () => {
+    const meta = buildPageMeta({ origin, route: { ...parseRoute("?view=tasks"), taskId: "missing-task" } });
+    expect(meta.title).toBe("Learn by task · " + SITE_TITLE);
+    expect(meta.canonicalPath).toBe("/?view=tasks");
+    expect(meta.robots).toBe("index,follow");
+  });
+});
+
 describe("canonical URL helpers", () => {
   it("normalizes absolute http(s) origins and drops trailing paths or slashes", () => {
     expect(normalizeOrigin("https://example.org/")).toBe("https://example.org");
