@@ -14,6 +14,7 @@ A learning-first guide to prompt engineering: understand prompting techniques, l
 - Local site search across lessons, scenarios, learning routes, and product guides. Everything is searched in the browser; no service or API key is involved.
 - Three progress-aware learning routes (Beginner, Everyday Work, Advanced/Technical) that resume at the first incomplete lesson using browser-local completion state.
 - Shareable lesson URLs with browser back/forward support; section links land directly on the relevant lesson heading.
+- Route-level page metadata for query-based lesson, task, role, and product URLs: a unique title, summary, canonical URL, robots directive, and Open Graph tags. Production builds emit `robots.txt` and `sitemap.xml` from the same content data.
 - Deterministic knowledge checks whose attempts and completion progress are saved locally.
 - An Advanced Techniques Library with 12 sourced technique cards and practical examples.
 - Lesson completion, bookmarks, and local learning-progress overview.
@@ -50,6 +51,8 @@ npx playwright install chromium
 npm run test:e2e
 npm run preview
 ~~~
+
+Production builds emit `robots.txt` and `sitemap.xml`. Set `SITE_ORIGIN` to the public origin (for example `https://example.org`) when building for deployment so the sitemap and robots file use the deployed address. Without it, local builds fall back to `http://localhost:4173` and print a warning.
 
 ## Optional local model
 
