@@ -280,3 +280,46 @@ test("keyboard users can skip repeated navigation and identify the current secti
   await expect(mainNavigation.getByRole("button", { name: /Learning guide/ })).toHaveAttribute("aria-current", "page");
   await expect(overview).not.toHaveAttribute("aria-current", "page");
 });
+
+test("query-based content routes publish unique metadata, canonical URLs, and crawl assets", async ({ page }) => {
+  await page.goto("/?lesson=zero-shot");
+  const origin = new URL(page.url()).origin;
+  const canonical = page.locator('link[rel="canonical"]');
+  const robots = page.locator('meta[name="robots"]');
+
+  await expect(page).toHaveTitle("Zero-shot prompting · Promptcraft — Prompt Engineering Guide");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "Give a clear instruction without examples, then evaluate the result.");
+  await expect(robots).toHaveAttribute("content", "index,follow");
+  await expect(canonical).toHaveAttribute("href", origin + "/?lesson=zero-shot");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", origin + "/?lesson=zero-shot");
+  await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+
+  await page.goto("/?view=tasks&task=classify-text");
+  await expect(page).toHaveTitle("Classify or label text · Learn by task · Promptcraft — Prompt Engineering Guide");
+  await expect(canonical).toHaveAttribute("href", origin + "/?view=tasks&task=classify-text");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Assign consistent labels/);
+
+  await page.goto("/?view=roles&role=developer");
+  await expect(page).toHaveTitle("Software developer path · Promptcraft — Prompt Engineering Guide");
+  await expect(canonical).toHaveAttribute("href", origin + "/?view=roles&role=developer");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /clear acceptance criteria/);
+
+  await page.goto("/?view=products&guide=claude");
+  await expect(page).toHaveTitle("Claude prompting guide · Promptcraft — Prompt Engineering Guide");
+  await expect(canonical).toHaveAttribute("href", origin + "/?view=products&guide=claude");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Anthropic's assistant/);
+
+  await page.goto("/?view=search&q=context");
+  await expect(page).toHaveTitle("Search · Promptcraft — Prompt Engineering Guide");
+  await expect(robots).toHaveAttribute("content", "noindex,follow");
+  await expect(canonical).toHaveAttribute("href", origin + "/?view=search");
+
+  const robotsResponse = await page.request.get("/robots.txt");
+  expect(robotsResponse.ok()).toBe(true);
+  expect(await robotsResponse.text()).toMatch(/Sitemap: https?:\/\/[^/]+\/sitemap\.xml/);
+  const sitemapResponse = await page.request.get("/sitemap.xml");
+  expect(sitemapResponse.ok()).toBe(true);
+  const sitemap = await sitemapResponse.text();
+  expect(sitemap).toMatch(/<loc>https?:\/\/[^/]+\/\?view=tasks&amp;task=classify-text<\/loc>/);
+  expect(sitemap).toContain("<lastmod>2026-10-24</lastmod>");
+});
