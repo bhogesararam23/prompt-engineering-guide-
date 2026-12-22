@@ -83,8 +83,10 @@ export function buildPageMeta({ origin, route }: BuildPageMetaInput): PageMeta {
       ogType: "website"
     };
   }
-  if (route.view === "guide" && route.lessonId) {
-    const lesson = lessons.find((item) => item.id === route.lessonId);
+  if (route.view === "guide") {
+    // The app renders the first lesson for the bare ?view=guide alias, so the
+    // alias publishes that lesson's metadata and canonical lesson URL.
+    const lesson = lessons.find((item) => item.id === (route.lessonId || lessons[0].id));
     if (lesson) {
       const href = routeHref({ view: "guide", lessonId: lesson.id });
       const path = canonicalPath(href);

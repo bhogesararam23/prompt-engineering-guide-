@@ -29,7 +29,8 @@ describe("page metadata for overview and section routes", () => {
       robots: "index,follow",
       ogType: "website"
     });
-    const views: Array<Exclude<View, "overview">> = ["guide", "tasks", "roles", "products", "search", "techniques", "lab", "evaluation", "playground", "library", "workflows"];
+    // The bare guide alias canonicalizes to the first lesson and is covered by the lesson tests.
+    const views: Array<Exclude<View, "overview" | "guide">> = ["tasks", "roles", "products", "search", "techniques", "lab", "evaluation", "playground", "library", "workflows"];
     for (const view of views) {
       const href = routeHref({ view });
       const meta = buildPageMeta({ origin, route: parseRoute(href) });
@@ -54,6 +55,23 @@ describe("lesson route metadata", () => {
       robots: "index,follow",
       ogType: "article"
     });
+  });
+
+  it("resolves the bare guide alias to the first lesson", () => {
+    const meta = buildPageMeta({ origin, route: parseRoute("?view=guide") });
+    expect(meta.title).toBe(lessons[0].title + " · " + SITE_TITLE);
+    expect(meta.canonicalPath).toBe("/?lesson=" + lessons[0].id);
+    expect(meta.canonicalUrl).toBe(origin + "/?lesson=" + lessons[0].id);
+    expect(meta.robots).toBe("index,follow");
+    expect(meta.ogType).toBe("article");
+  });
+
+  it("falls back to the overview when a lesson URL names an unknown lesson", () => {
+    const meta = buildPageMeta({ origin, route: parseRoute("?lesson=not-a-lesson") });
+    expect(meta.title).toBe(SITE_TITLE);
+    expect(meta.canonicalPath).toBe("/");
+    expect(meta.canonicalUrl).toBe(origin + "/");
+    expect(meta.robots).toBe("index,follow");
   });
 
   it("falls back to the learning guide when an explicit lesson ID is unknown", () => {
