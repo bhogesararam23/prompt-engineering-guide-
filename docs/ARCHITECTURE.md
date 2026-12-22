@@ -17,6 +17,12 @@ Run traces and merge inputs are reported in stable workflow/topological and edge
 
 The default runner serializes calls to the supplied generation callback and human-review callback. This is intentional: the current browser model adapter owns one shared worker, and the workflow UI owns one active human-review dialog. A caller may explicitly disable either serialization only when its injected handler is safe for concurrent requests. The UI uses the safe defaults. Cancellation stops scheduling new frontiers, preserves completed traces, and closes a pending human-review gate through its abort signal.
 
+## Route metadata and crawl assets
+
+`src/lib/page-meta.ts` turns a parsed route into a title, description, canonical URL, robots directive, and Open Graph type. It reads the same typed content modules as the pages, so detail URLs use the lesson summary, task need, role outcome, or product guide summary. `applyPageMeta` writes the values into the document head on every route change without adding duplicate tags. Search results and personal workspace tools are `noindex,follow`; unknown detail IDs keep the section list metadata and canonical URL.
+
+`src/lib/crawl-urls.ts` lists the indexable public URLs with content review dates, and `src/lib/crawl-assets.ts` renders `robots.txt` and `sitemap.xml` from that list. A build-only Vite plugin writes both files into the production output. `SITE_ORIGIN` sets the absolute origin; local builds fall back to the preview address and warn. The client-rendered app still serves one static HTML shell, so route metadata is visible only to crawlers that execute JavaScript. Static generation or pre-rendering remains an open decision.
+
 ## Data flow
 
 Prompt Lab fields are assembled by deterministic application code. Validation returns structural errors and warnings; it does not grade semantic quality. A user must explicitly load the local model before generation is available. On-device inference is isolated in src/lib/local-model.ts.
