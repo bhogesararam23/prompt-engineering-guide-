@@ -103,6 +103,28 @@ describe("role path route metadata", () => {
   });
 });
 
+describe("product guide route metadata", () => {
+  const origin = "https://example.org";
+
+  it("publishes the product name, summary, canonical guide URL, and article type", () => {
+    expect(buildPageMeta({ origin, route: parseRoute("?view=products&guide=claude") })).toMatchObject({
+      title: "Claude prompting guide · " + SITE_TITLE,
+      description: "Anthropic's assistant, positioned around careful long-form writing, document work, and analysis, available in chat and through an API.",
+      canonicalPath: "/?view=products&guide=claude",
+      canonicalUrl: "https://example.org/?view=products&guide=claude",
+      robots: "index,follow",
+      ogType: "article"
+    });
+  });
+
+  it("keeps the AI tool list metadata for unknown guide IDs", () => {
+    const meta = buildPageMeta({ origin, route: { ...parseRoute("?view=products"), guideId: "missing-guide" } });
+    expect(meta.title).toBe("Learn by AI · " + SITE_TITLE);
+    expect(meta.canonicalPath).toBe("/?view=products");
+    expect(meta.robots).toBe("index,follow");
+  });
+});
+
 describe("canonical URL helpers", () => {
   it("normalizes absolute http(s) origins and drops trailing paths or slashes", () => {
     expect(normalizeOrigin("https://example.org/")).toBe("https://example.org");

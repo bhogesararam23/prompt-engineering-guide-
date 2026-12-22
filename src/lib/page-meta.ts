@@ -1,6 +1,7 @@
 import { lessons } from "../data/lessons";
 import { taskGuides } from "../data/task-guides";
 import { rolePaths } from "../data/roles";
+import { productGuides } from "../data/product-guides";
 import { routeHref, type RouteState, type View } from "./route";
 
 /** Shared page identity and route-level metadata contract for the single-page guide. */
@@ -117,6 +118,21 @@ export function buildPageMeta({ origin, route }: BuildPageMetaInput): PageMeta {
       return {
         title: role.title + " path · " + SITE_TITLE,
         description: role.outcome,
+        canonicalPath: path,
+        canonicalUrl: canonicalUrl(origin, href),
+        robots: "index,follow",
+        ogType: "article"
+      };
+    }
+  }
+  if (route.view === "products" && route.guideId) {
+    const guide = productGuides.find((item) => item.id === route.guideId);
+    if (guide) {
+      const href = routeHref({ view: "products", guideId: guide.id });
+      const path = canonicalPath(href);
+      return {
+        title: guide.name + " prompting guide · " + SITE_TITLE,
+        description: guide.summary,
         canonicalPath: path,
         canonicalUrl: canonicalUrl(origin, href),
         robots: "index,follow",
