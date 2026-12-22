@@ -61,11 +61,13 @@ Query-based lesson, task, role, product, and section URLs now publish route-leve
 
 Production builds emit `robots.txt` and `sitemap.xml` from the same content data. The sitemap lists the overview, section lists, and every lesson, task scenario, role path, and product guide with its review date as `lastmod`; query separators are XML-escaped. Set `SITE_ORIGIN` to the public origin for deployment builds. Local builds fall back to `http://localhost:4173` and print a warning when the variable is unset.
 
-Unit tests cover every metadata resolver, the document head applier, the crawl inventory, and the robots/sitemap generators. A Playwright journey checks the metadata and crawl assets for lesson, task, role, product, and search URLs.
+Indexable routes also publish matching JSON-LD. `src/lib/structured-data.ts` describes the overview as a `WebSite`, lessons, task scenarios, and role paths as `LearningResource` values with their type, duration where relevant, canonical URL, and review date, product guides as `Article` values with their verification date, and other indexable section lists as `CollectionPage` values. The data reuses the page metadata and content dates, returns nothing for search and personal workspace routes, and is removed from the head when the route becomes noindex. Unit tests cover every route type, the catalogue-wide URL and date match, head updates and removal, and script-breakout escaping.
+
+Unit tests cover every metadata resolver, the document head applier, the structured data builder, the crawl inventory, and the robots/sitemap generators. A Playwright journey checks the metadata, structured data, and crawl assets for lesson, task, role, product, and search URLs.
 
 Decisions and remaining work:
 - The rendering decision is recorded in [RENDERING_DECISION.md](RENDERING_DECISION.md): keep client rendering with query URLs for this release, and revisit pre-rendering when a review trigger occurs. Build-time pre-rendering cannot target query-only URLs on a static host. The static `index.html` now matches the overview route metadata, and a unit test enforces that parity.
-- Structured data, a custom not-found page, redirect rules for moved content, and Search Console setup remain open.
+- A custom not-found page, redirect rules for moved content, and Search Console setup remain open.
 
 ## Accessibility implementation checkpoint
 
