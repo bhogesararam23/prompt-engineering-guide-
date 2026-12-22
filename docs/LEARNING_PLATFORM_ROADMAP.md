@@ -819,7 +819,7 @@ Work:
 - Separate public content pages from optional practice tools in navigation.
 - Build breadcrumbs, tables of contents, related lessons, prerequisites, level/time labels, and clear “next step” links.
 - Audit responsive layouts, keyboard navigation, focus states, headings, and screen-reader semantics.
-- Audit rendering/crawlability and decide whether pre-rendering/static generation is needed for the content pages.
+- Audit rendering/crawlability and decide whether pre-rendering/static generation is needed for the content pages. (Decision recorded 22 December 2026: keep client rendering with query URLs for this release; see [RENDERING_DECISION.md](RENDERING_DECISION.md) for the reasons and review triggers.)
 - Create useful loading, empty, error, and not-found states.
 - Keep pages fast and avoid new dependencies unless they unlock a validated requirement.
 

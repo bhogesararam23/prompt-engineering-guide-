@@ -21,7 +21,7 @@ The older implementation-focused roadmap has been preserved as the [Engineering 
 
 The lesson-navigation foundation now includes a structured metadata contract for all eight lessons (learning outcomes, prerequisite IDs, related lesson IDs, and the next lesson), shareable query-based lesson URLs, section anchors/table of contents, breadcrumbs, and previous/next navigation. Catalogue and URL helpers have automated integrity tests, and the browser suite covers direct entry, table-of-contents navigation, and continuing to the next lesson.
 
-This is a first slice of Phase 1—not a claim that the phase exit gate is complete. Remaining work includes a fuller mobile/keyboard/screen-reader audit, the static-generation or pre-rendering decision, content ownership, a correction process, and usability feedback from learners.
+This is a first slice of Phase 1—not a claim that the phase exit gate is complete. Remaining work includes a fuller mobile/keyboard/screen-reader audit, content ownership, a correction process, and usability feedback from learners. The static-generation or pre-rendering decision is recorded in [RENDERING_DECISION.md](RENDERING_DECISION.md).
 
 ## Rules for prioritization
 
@@ -64,7 +64,7 @@ Production builds emit `robots.txt` and `sitemap.xml` from the same content data
 Unit tests cover every metadata resolver, the document head applier, the crawl inventory, and the robots/sitemap generators. A Playwright journey checks the metadata and crawl assets for lesson, task, role, product, and search URLs.
 
 Decisions and remaining work:
-- Route metadata is applied in the browser. Crawlers that do not execute JavaScript still read only the static overview head tags and the sitemap. The decision between static generation and pre-rendering for content pages remains open.
+- The rendering decision is recorded in [RENDERING_DECISION.md](RENDERING_DECISION.md): keep client rendering with query URLs for this release, and revisit pre-rendering when a review trigger occurs. Build-time pre-rendering cannot target query-only URLs on a static host. The static `index.html` now matches the overview route metadata, and a unit test enforces that parity.
 - Structured data, a custom not-found page, redirect rules for moved content, and Search Console setup remain open.
 
 ## Accessibility implementation checkpoint

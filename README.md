@@ -67,6 +67,7 @@ The API stores prompts in a local SQLite database and provides health and determ
 ## Documentation
 
 - docs/ARCHITECTURE.md — application boundaries and data flow.
+- docs/RENDERING_DECISION.md — rendering and pre-rendering decision for content pages.
 - docs/BACKEND.md — backend setup and endpoint reference.
 - docs/ROADMAP.md — current product-roadmap entry point.
 - docs/LEARNING_PLATFORM_ROADMAP.md — detailed learning-first strategy, competitor benchmark, curriculum, company-specific guides, content standards, UX, SEO, monetization, metrics, and phased exit gates.
