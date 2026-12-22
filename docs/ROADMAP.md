@@ -49,6 +49,12 @@ All four sections are reachable from the homepage and the main navigation, and t
 
 Remaining work from this checkpoint: route-level page metadata and crawlability decisions for the query-based URLs, executing the documented provider review cadence (dates exist; re-verification is manual), a fuller mobile/keyboard/screen-reader audit of the new sections, and learner usability feedback.
 
+## Content operations checkpoint
+
+Lesson pages now carry editorial review metadata. Every lesson records a `lastReviewed` date and a `reviewDue` date (annual cadence for core principles, matching the roadmap review policy). `validateLessons()` checks unique IDs, valid dates, a review window that ends after it starts, source presence, and lesson references; unit tests also confirm no lesson is overdue as of the current review snapshot. The lesson page shows the review window next to its sources and adds a visible notice when a lesson is past its review-due date. The same contract already applied to AI product guides now covers the foundation lessons.
+
+Remaining work: named reviewers, a public correction/feedback route, review dates for task and role pages, and a scheduled review process.
+
 ## Accessibility implementation checkpoint
 
 - Added a keyboard-visible skip link that targets the main content landmark.

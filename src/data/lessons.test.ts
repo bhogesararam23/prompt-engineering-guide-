@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lessons } from "./lessons";
+import { isLessonReviewDue, lessons, validateLessons } from "./lessons";
 import { lessonSectionId } from "../lib/lesson-navigation";
 
 describe("foundational lesson catalogue", () => {
@@ -49,6 +49,18 @@ describe("foundational lesson catalogue", () => {
       expect(anchors.every((anchor) => /^lesson-[a-z0-9-]+-section-[a-z0-9-]+$/.test(anchor))).toBe(true);
       expect(new Set(anchors).size).toBe(anchors.length);
     }
+  });
+
+  it("carries a review window and passes the content-operations checks", () => {
+    expect(validateLessons()).toEqual([]);
+    for (const lesson of lessons) {
+      expect(lesson.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(lesson.reviewDue).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(lesson.reviewDue > lesson.lastReviewed).toBe(true);
+      expect(isLessonReviewDue(lesson, lesson.lastReviewed)).toBe(false);
+      expect(isLessonReviewDue(lesson, lesson.reviewDue)).toBe(true);
+    }
+    expect(lessons.some((lesson) => isLessonReviewDue(lesson, "2026-12-22"))).toBe(false);
   });
 
   it("keeps company and product source links secure and labelled", () => {

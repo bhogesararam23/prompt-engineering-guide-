@@ -6,7 +6,7 @@ A learning-first guide to prompt engineering: understand prompting techniques, l
 
 ## Current learning experience
 
-- Eight source-linked learning modules with stated outcomes, prerequisites, per-lesson contents, related lessons, and an explicit next step.
+- Eight source-linked learning modules with stated outcomes, prerequisites, per-lesson contents, related lessons, an explicit next step, and a review window shown on each lesson.
 - A curated task finder on the homepage that routes common jobs—classification, extraction, revision, safe document use, and more—to relevant lessons with a short rationale.
 - A task library of fourteen fully worked scenarios across writing, studying, research, coding, data analysis, business, marketing, and everyday work. Each scenario shows a weak-versus-improved prompt pair, a step-by-step explanation, common mistakes, and a practice exercise.
 - Nine profession-based routes (students, educators, researchers, developers, writers, marketers, founders, and adjacent roles) that sequence the existing lessons into an ordered path with local progress.
