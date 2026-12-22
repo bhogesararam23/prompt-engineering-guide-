@@ -52,6 +52,9 @@ export function canonicalUrl(origin: string, href: string): string {
 
 export type BuildPageMetaInput = { origin: string; route: RouteState };
 
+/** Views that hold query-specific results or private workspace state and should not be indexed. */
+const NOINDEX_VIEWS: ReadonlySet<View> = new Set<View>(["search", "lab", "evaluation", "playground", "library", "workflows"]);
+
 type SectionIdentity = { label: string; description: string };
 
 const SECTIONS: Record<Exclude<View, "overview">, SectionIdentity> = {
@@ -148,7 +151,7 @@ export function buildPageMeta({ origin, route }: BuildPageMetaInput): PageMeta {
     description: section.description,
     canonicalPath: path,
     canonicalUrl: canonicalUrl(origin, href),
-    robots: "index,follow",
+    robots: NOINDEX_VIEWS.has(route.view) ? "noindex,follow" : "index,follow",
     ogType: "website"
   };
 }

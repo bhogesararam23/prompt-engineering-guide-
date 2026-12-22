@@ -125,6 +125,27 @@ describe("product guide route metadata", () => {
   });
 });
 
+describe("crawl directives for search and workspace routes", () => {
+  const origin = "https://example.org";
+
+  it("marks search result routes noindex and keeps the canonical free of the query", () => {
+    const meta = buildPageMeta({ origin, route: parseRoute("?view=search&q=context") });
+    expect(meta.title).toBe("Search · " + SITE_TITLE);
+    expect(meta.robots).toBe("noindex,follow");
+    expect(meta.canonicalPath).toBe("/?view=search");
+    expect(meta.canonicalUrl).toBe("https://example.org/?view=search");
+  });
+
+  it("marks personal workspace tools noindex and learning sections indexable", () => {
+    for (const view of ["lab", "evaluation", "playground", "library", "workflows"] as const) {
+      expect(buildPageMeta({ origin, route: parseRoute(routeHref({ view })) }).robots).toBe("noindex,follow");
+    }
+    for (const view of ["guide", "tasks", "roles", "products", "techniques"] as const) {
+      expect(buildPageMeta({ origin, route: parseRoute(routeHref({ view })) }).robots).toBe("index,follow");
+    }
+  });
+});
+
 describe("canonical URL helpers", () => {
   it("normalizes absolute http(s) origins and drops trailing paths or slashes", () => {
     expect(normalizeOrigin("https://example.org/")).toBe("https://example.org");
