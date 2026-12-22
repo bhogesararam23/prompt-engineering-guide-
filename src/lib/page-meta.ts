@@ -1,3 +1,5 @@
+import { routeHref, type RouteState, type View } from "./route";
+
 /** Shared page identity and route-level metadata contract for the single-page guide. */
 
 export const SITE_NAME = "Promptcraft";
@@ -42,4 +44,47 @@ export function canonicalPath(href: string): string {
 /** Builds the absolute canonical URL for a route href on the given origin. */
 export function canonicalUrl(origin: string, href: string): string {
   return normalizeOrigin(origin) + canonicalPath(href);
+}
+
+export type BuildPageMetaInput = { origin: string; route: RouteState };
+
+type SectionIdentity = { label: string; description: string };
+
+const SECTIONS: Record<Exclude<View, "overview">, SectionIdentity> = {
+  guide: { label: "Learning guide", description: "Short modules with practical examples, trade-offs, and evaluation advice." },
+  tasks: { label: "Learn by task", description: "Worked weak-versus-improved prompt scenarios for writing, studying, research, coding, data analysis, business, marketing, and everyday work." },
+  roles: { label: "Learn by profession", description: "Profession-based routes through the prompt engineering lessons for students, developers, writers, marketers, researchers, and founders." },
+  products: { label: "Learn by AI", description: "Model-specific prompting differences for ChatGPT, Claude, Gemini, Copilot, DeepSeek, Qwen, Mistral, and more, linked to official documentation." },
+  search: { label: "Search", description: "One local search across lessons, scenarios, profession paths, and AI product guides. Nothing leaves this browser." },
+  techniques: { label: "Techniques", description: "A sourced library of prompt engineering techniques with steps, examples, trade-offs, and failure modes." },
+  lab: { label: "Prompt Lab", description: "Assemble prompts from reusable parts and validate them without calling an LLM." },
+  evaluation: { label: "Evaluation bench", description: "Run repeatable test cases against your prompt and inspect exact-match results without a hosted LLM." },
+  playground: { label: "Local playground", description: "Optional browser-based generation with a local model. No hosted LLM API key or endpoint is configured." },
+  library: { label: "My library", description: "Saved prompts stay in this browser profile. Export a backup to move them to another device." },
+  workflows: { label: "Graph & loops", description: "Build, validate, and run prompt workflows with bounded loops and human-review steps." }
+};
+
+/** Route-level title, description, canonical URL, and crawl directive for one view. */
+export function buildPageMeta({ origin, route }: BuildPageMetaInput): PageMeta {
+  if (route.view === "overview") {
+    return {
+      title: SITE_TITLE,
+      description: DEFAULT_DESCRIPTION,
+      canonicalPath: "/",
+      canonicalUrl: canonicalUrl(origin, "?"),
+      robots: "index,follow",
+      ogType: "website"
+    };
+  }
+  const section = SECTIONS[route.view];
+  const href = routeHref({ view: route.view });
+  const path = canonicalPath(href);
+  return {
+    title: section.label + " · " + SITE_TITLE,
+    description: section.description,
+    canonicalPath: path,
+    canonicalUrl: canonicalUrl(origin, href),
+    robots: "index,follow",
+    ogType: "website"
+  };
 }
