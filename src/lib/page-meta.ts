@@ -185,5 +185,6 @@ export function applyPageMeta(meta: PageMeta, doc: Document = document): void {
   upsertMeta(doc, "property", "og:description", meta.description);
   upsertMeta(doc, "property", "og:url", meta.canonicalUrl);
   upsertMeta(doc, "property", "og:type", meta.ogType);
+  upsertMeta(doc, "property", "og:site_name", SITE_NAME);
   upsertCanonical(doc, meta.canonicalUrl);
 }

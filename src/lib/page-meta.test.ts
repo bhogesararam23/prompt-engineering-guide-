@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPageMeta, buildPageMeta, canonicalPath, canonicalUrl, DEFAULT_DESCRIPTION, normalizeOrigin, SITE_TITLE } from "./page-meta";
+import { applyPageMeta, buildPageMeta, canonicalPath, canonicalUrl, DEFAULT_DESCRIPTION, normalizeOrigin, SITE_NAME, SITE_TITLE } from "./page-meta";
 import { parseRoute, routeHref, type View } from "./route";
 
 describe("page metadata for overview and section routes", () => {
@@ -183,6 +183,7 @@ describe("document head applier", () => {
     expect(doc.querySelector('meta[property="og:description"]')?.attrs.content).toBe(meta.description);
     expect(doc.querySelector('meta[property="og:url"]')?.attrs.content).toBe("https://example.org/?lesson=context");
     expect(doc.querySelector('meta[property="og:type"]')?.attrs.content).toBe("article");
+    expect(doc.querySelector('meta[property="og:site_name"]')?.attrs.content).toBe(SITE_NAME);
     expect(doc.querySelector('link[rel="canonical"]')?.attrs.href).toBe("https://example.org/?lesson=context");
   });
 
@@ -195,7 +196,7 @@ describe("document head applier", () => {
     expect(doc.title).toContain("Classify or label text");
     expect(doc.querySelector('link[rel="canonical"]')?.attrs.href).toBe("https://example.org/?view=tasks&task=classify-text");
     expect(doc.nodes.filter((node) => node.tag === "link")).toHaveLength(1);
-    expect(doc.nodes.filter((node) => node.tag === "meta")).toHaveLength(6);
+    expect(doc.nodes.filter((node) => node.tag === "meta")).toHaveLength(7);
   });
 });
 
