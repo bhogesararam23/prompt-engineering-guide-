@@ -81,6 +81,28 @@ describe("task scenario route metadata", () => {
   });
 });
 
+describe("role path route metadata", () => {
+  const origin = "https://example.org";
+
+  it("publishes the role title, outcome, canonical role URL, and article type", () => {
+    expect(buildPageMeta({ origin, route: parseRoute("?view=roles&role=developer") })).toMatchObject({
+      title: "Software developer path · " + SITE_TITLE,
+      description: "Ask for changes with clear acceptance criteria, give the right context, and verify results by running them.",
+      canonicalPath: "/?view=roles&role=developer",
+      canonicalUrl: "https://example.org/?view=roles&role=developer",
+      robots: "index,follow",
+      ogType: "article"
+    });
+  });
+
+  it("keeps the profession list metadata for unknown role IDs", () => {
+    const meta = buildPageMeta({ origin, route: { ...parseRoute("?view=roles"), roleId: "missing-role" } });
+    expect(meta.title).toBe("Learn by profession · " + SITE_TITLE);
+    expect(meta.canonicalPath).toBe("/?view=roles");
+    expect(meta.robots).toBe("index,follow");
+  });
+});
+
 describe("canonical URL helpers", () => {
   it("normalizes absolute http(s) origins and drops trailing paths or slashes", () => {
     expect(normalizeOrigin("https://example.org/")).toBe("https://example.org");
