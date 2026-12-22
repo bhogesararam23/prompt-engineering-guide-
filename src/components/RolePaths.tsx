@@ -1,5 +1,5 @@
 import { lessons } from "../data/lessons";
-import { findRolePath, rolePaths } from "../data/roles";
+import { findRolePath, isRoleReviewDue, rolePaths } from "../data/roles";
 import { findTaskGuide } from "../data/task-guides";
 
 type Props = {
@@ -104,6 +104,12 @@ export default function RolePaths({ selectedRoleId, onSelectRole, onOpenLesson, 
                       ))}
                     </ul>
                   </div>
+                  <p className="content-review">
+                    Content last reviewed {role.lastReviewed}; review due {role.reviewDue}.
+                    {isRoleReviewDue(role, new Date().toISOString().slice(0, 10))
+                      ? " This path is due for review — check its route against the linked lessons."
+                      : ""}
+                  </p>
                 </div>
               ) : null}
             </article>

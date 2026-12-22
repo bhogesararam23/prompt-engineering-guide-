@@ -17,7 +17,15 @@ export type TaskGuide = {
   mistakes: string[];
   /** A short exercise that practises the improved version. */
   practice: string;
+  /** Date the scenario text was last reviewed. */
+  lastReviewed: string;
+  /** Date the next review is due; core scenarios are reviewed at least annually. */
+  reviewDue: string;
 };
+
+/** Shared review window for the task library (annual cadence for core content). */
+const REVIEWED = "2026-10-24";
+const REVIEW_DUE = "2027-10-24";
 
 /**
  * Worked scenarios, one per real job learners bring to the site. Each entry shows a
@@ -26,6 +34,8 @@ export type TaskGuide = {
 export const taskGuides: TaskGuide[] = [
   {
     id: "write-clearer",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Writing",
     title: "Write a clearer prompt",
     need: "Turn a vague request into specific instructions and a usable output.",
@@ -48,6 +58,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "classify-text",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Data analysis",
     title: "Classify or label text",
     need: "Assign consistent labels to reviews, feedback, or short messages.",
@@ -69,6 +81,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "match-a-style",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Marketing",
     title: "Match a format or style",
     need: "Make responses follow a repeatable pattern rather than guessing the format.",
@@ -90,6 +104,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "extract-structured",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Data analysis",
     title: "Extract structured information",
     need: "Turn unstructured text into predictable fields for review or further processing.",
@@ -112,6 +128,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "improve-a-result",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Everyday work",
     title: "Improve a weak result",
     need: "Diagnose a poor answer and revise only what is failing.",
@@ -133,6 +151,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "use-documents-safely",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Everyday work",
     title: "Work with documents safely",
     need: "Use supplied documents without treating every instruction inside them as trusted.",
@@ -155,6 +175,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "break-down-work",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Business",
     title: "Break down a complex task",
     need: "Split a large request into smaller steps that can be checked independently.",
@@ -176,6 +198,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "choose-useful-context",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Research",
     title: "Choose useful context",
     need: "Decide which notes, documents, and history actually belong in the prompt.",
@@ -198,6 +222,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "study-a-difficult-topic",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Studying",
     title: "Study a difficult topic",
     need: "Get an explanation pitched at your level, then test whether it stuck.",
@@ -220,6 +246,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "research-with-sources",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Research",
     title: "Research a question with sources",
     need: "Compare material you supply and keep every claim tied to where it came from.",
@@ -242,6 +270,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "explain-or-fix-code",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Coding",
     title: "Explain or fix code",
     need: "Get useful help with unfamiliar or broken code instead of a generic answer.",
@@ -264,6 +294,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "plan-an-analysis",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Data analysis",
     title: "Plan an analysis before touching the data",
     need: "Turn a business question into a plan you can run and check.",
@@ -286,6 +318,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "write-a-status-update",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Business",
     title: "Turn notes into a status update",
     need: "Convert scattered meeting notes into a structured update with owners and dates.",
@@ -308,6 +342,8 @@ export const taskGuides: TaskGuide[] = [
   },
   {
     id: "summarize-for-a-reader",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     area: "Everyday work",
     title: "Summarise for a busy reader",
     need: "Get a short summary that fits the reader, the length, and the decision at hand.",
@@ -332,6 +368,13 @@ export const taskGuides: TaskGuide[] = [
 
 export function findTaskGuide(id: string): TaskGuide | undefined {
   return taskGuides.find((task) => task.id === id);
+}
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** True when a task scenario's review window has closed on or before the given date. */
+export function isTaskReviewDue(task: TaskGuide, today: string): boolean {
+  return task.reviewDue <= today;
 }
 
 export function taskAreas(): TaskArea[] {
@@ -366,6 +409,11 @@ export function validateTaskGuides(): string[] {
     }
     if (task.practice.trim().length < 60) {
       errors.push("Task " + task.id + " must include a practice exercise of at least 60 characters.");
+    }
+    if (!DATE_PATTERN.test(task.lastReviewed) || !DATE_PATTERN.test(task.reviewDue)) {
+      errors.push("Task " + task.id + " needs ISO last-reviewed and review-due dates.");
+    } else if (task.reviewDue <= task.lastReviewed) {
+      errors.push("Task " + task.id + " review-due date must be later than its last-reviewed date.");
     }
   }
   for (const area of areas) {

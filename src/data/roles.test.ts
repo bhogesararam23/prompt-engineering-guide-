@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lessons } from "./lessons";
-import { findRolePath, rolePaths, validateRolePaths } from "./roles";
+import { findRolePath, isRoleReviewDue, rolePaths, validateRolePaths } from "./roles";
 
 describe("role-based learning paths", () => {
   it("publishes complete, unique role paths that link to real lessons and tasks", () => {
@@ -31,5 +31,17 @@ describe("role-based learning paths", () => {
   it("routes different professions through different lessons", () => {
     const signatures = rolePaths.map((role) => role.lessonIds.join(","));
     expect(new Set(signatures).size).toBe(rolePaths.length);
+  });
+
+  it("carries a review window and passes the content-operations checks", () => {
+    expect(validateRolePaths()).toEqual([]);
+    for (const role of rolePaths) {
+      expect(role.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(role.reviewDue).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(role.reviewDue > role.lastReviewed).toBe(true);
+      expect(isRoleReviewDue(role, role.lastReviewed)).toBe(false);
+      expect(isRoleReviewDue(role, role.reviewDue)).toBe(true);
+    }
+    expect(rolePaths.some((role) => isRoleReviewDue(role, "2026-12-22"))).toBe(false);
   });
 });

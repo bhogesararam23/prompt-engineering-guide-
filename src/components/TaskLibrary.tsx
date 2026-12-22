@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { lessons } from "../data/lessons";
-import { taskAreas, taskGuides, type TaskArea } from "../data/task-guides";
+import { isTaskReviewDue, taskAreas, taskGuides, type TaskArea } from "../data/task-guides";
 
 type Props = {
   selectedTaskId: string | null;
@@ -99,6 +99,12 @@ export default function TaskLibrary({ selectedTaskId, onSelectTask, onOpenLesson
                     <h3>Practice exercise</h3>
                     <p>{selected.practice}</p>
                   </div>
+                  <p className="content-review">
+                    Content last reviewed {selected.lastReviewed}; review due {selected.reviewDue}.
+                    {isTaskReviewDue(selected, new Date().toISOString().slice(0, 10))
+                      ? " This scenario is due for review — check its advice against the linked lesson."
+                      : ""}
+                  </p>
                   <div className="task-scenario-actions">
                     <button type="button" className="button primary" onClick={() => onOpenLesson(selected.lessonId)}>
                       Read the lesson: {lesson?.title} →

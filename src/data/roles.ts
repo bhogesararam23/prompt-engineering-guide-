@@ -12,7 +12,15 @@ export type RolePath = {
   practices: string[];
   capstone: string;
   selfCheck: string[];
+  /** Date the role path was last reviewed. */
+  lastReviewed: string;
+  /** Date the next review is due; role paths are reviewed at least annually. */
+  reviewDue: string;
 };
+
+/** Shared review window for role paths (annual cadence for core content). */
+const REVIEWED = "2026-10-24";
+const REVIEW_DUE = "2027-10-24";
 
 /**
  * Role-based routes assembled from published lessons and task guides.
@@ -21,6 +29,8 @@ export type RolePath = {
 export const rolePaths: RolePath[] = [
   {
     id: "knowledge-worker",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Knowledge worker",
     audience: "Office professionals who use AI for day-to-day writing, summaries, and documents",
     outcome: "Turn a rough request into a reviewable draft, check it against criteria, and keep confidential material out of prompts.",
@@ -41,6 +51,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "student",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Student and lifelong learner",
     audience: "Learners who use AI to study, explain difficult material, and prepare for assessments",
     outcome: "Ask for explanations and practice questions at the right level without outsourcing the actual learning.",
@@ -62,6 +74,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "educator",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Educator",
     audience: "Teachers, trainers, and instructors preparing material and feedback",
     outcome: "Draft lessons, rubrics, and feedback faster while keeping judgement, accuracy, and student privacy in your hands.",
@@ -83,6 +97,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "researcher",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Researcher and analyst",
     audience: "People who gather evidence, compare sources, and write defensible findings",
     outcome: "Use AI for extraction and synthesis while keeping claims tied to sources and uncertainty visible.",
@@ -104,6 +120,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "developer",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Software developer",
     audience: "Programmers using AI assistants for code, tests, reviews, and documentation",
     outcome: "Ask for changes with clear acceptance criteria, give the right context, and verify results by running them.",
@@ -125,6 +143,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "writer",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Writer and editor",
     audience: "Writers, content editors, and communicators working on drafts and revisions",
     outcome: "Control tone, length, and structure deliberately, and revise meaning-preserving text instead of accepting generic prose.",
@@ -146,6 +166,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "marketer",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Marketing, sales, and support",
     audience: "People producing campaign copy, product messaging, and customer responses",
     outcome: "Generate variants against an explicit brief, keep claims supportable, and route sensitive replies to a human.",
@@ -167,6 +189,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "founder",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Founder and operator",
     audience: "Early-stage founders wearing many hats across product, ops, and communication",
     outcome: "Move faster on briefs, specs, and synthesis while keeping decisions and facts you are accountable for in your own hands.",
@@ -188,6 +212,8 @@ export const rolePaths: RolePath[] = [
   },
   {
     id: "manager",
+    lastReviewed: REVIEWED,
+    reviewDue: REVIEW_DUE,
     title: "Manager and team lead",
     audience: "People preparing briefs, updates, and reviews for a team or stakeholders",
     outcome: "Turn scattered input into a structured update with explicit status, risks, and owners.",
@@ -213,6 +239,13 @@ export function findRolePath(id: string): RolePath | undefined {
   return rolePaths.find((role) => role.id === id);
 }
 
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** True when a role path's review window has closed on or before the given date. */
+export function isRoleReviewDue(role: RolePath, today: string): boolean {
+  return role.reviewDue <= today;
+}
+
 export function validateRolePaths(): string[] {
   const lessonIds = new Set(lessons.map((lesson) => lesson.id));
   const taskIds = new Set(taskGuides.map((task) => task.id));
@@ -236,6 +269,11 @@ export function validateRolePaths(): string[] {
       errors.push("Role " + role.id + " needs working practices, a capstone, and a self-check.");
     }
     if (role.minutes <= 0) errors.push("Role " + role.id + " needs a positive effort estimate.");
+    if (!DATE_PATTERN.test(role.lastReviewed) || !DATE_PATTERN.test(role.reviewDue)) {
+      errors.push("Role " + role.id + " needs ISO last-reviewed and review-due dates.");
+    } else if (role.reviewDue <= role.lastReviewed) {
+      errors.push("Role " + role.id + " review-due date must be later than its last-reviewed date.");
+    }
   }
   return errors;
 }

@@ -51,9 +51,9 @@ Remaining work from this checkpoint: route-level page metadata and crawlability 
 
 ## Content operations checkpoint
 
-Lesson pages now carry editorial review metadata. Every lesson records a `lastReviewed` date and a `reviewDue` date (annual cadence for core principles, matching the roadmap review policy). `validateLessons()` checks unique IDs, valid dates, a review window that ends after it starts, source presence, and lesson references; unit tests also confirm no lesson is overdue as of the current review snapshot. The lesson page shows the review window next to its sources and adds a visible notice when a lesson is past its review-due date. The same contract already applied to AI product guides now covers the foundation lessons.
+Lesson pages, task scenarios, and role paths now carry editorial review metadata. Every lesson, task scenario, and role path records a `lastReviewed` date and a `reviewDue` date (annual cadence for core principles, matching the roadmap review policy). `validateLessons()`, `validateTaskGuides()`, and `validateRolePaths()` check unique IDs, valid dates, a review window that ends after it starts, content links, and source presence for lessons; unit tests also confirm none is overdue as of the current review snapshot. Each page shows the review window and adds a visible notice when the content is past its review-due date. The same contract already applied to AI product guides now covers the foundation lessons, the task library, and the role paths.
 
-Remaining work: named reviewers, a public correction/feedback route, review dates for task and role pages, and a scheduled review process.
+Remaining work: named reviewers, a public correction/feedback route, and a scheduled review process.
 
 ## Accessibility implementation checkpoint
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lessons } from "./lessons";
-import { findTaskGuide, taskAreas, taskGuides, validateTaskGuides } from "./task-guides";
+import { findTaskGuide, isTaskReviewDue, taskAreas, taskGuides, validateTaskGuides } from "./task-guides";
 
 describe("task-first learning finder", () => {
   it("offers a useful curated task map with unique IDs and valid lesson links", () => {
@@ -45,5 +45,17 @@ describe("task-first learning finder", () => {
 
   it("covers every work area learners ask about", () => {
     expect(taskAreas()).toEqual(["Writing", "Studying", "Research", "Coding", "Data analysis", "Business", "Marketing", "Everyday work"]);
+  });
+
+  it("carries a review window and passes the content-operations checks", () => {
+    expect(validateTaskGuides()).toEqual([]);
+    for (const task of taskGuides) {
+      expect(task.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(task.reviewDue).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(task.reviewDue > task.lastReviewed).toBe(true);
+      expect(isTaskReviewDue(task, task.lastReviewed)).toBe(false);
+      expect(isTaskReviewDue(task, task.reviewDue)).toBe(true);
+    }
+    expect(taskGuides.some((task) => isTaskReviewDue(task, "2026-12-22"))).toBe(false);
   });
 });
