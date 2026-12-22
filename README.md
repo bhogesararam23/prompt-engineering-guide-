@@ -14,7 +14,7 @@ A learning-first guide to prompt engineering: understand prompting techniques, l
 - Local site search across lessons, scenarios, learning routes, and product guides. Everything is searched in the browser; no service or API key is involved.
 - Three progress-aware learning routes (Beginner, Everyday Work, Advanced/Technical) that resume at the first incomplete lesson using browser-local completion state.
 - Shareable lesson URLs with browser back/forward support; section links land directly on the relevant lesson heading.
-- Route-level page metadata for query-based lesson, task, role, and product URLs: a unique title, summary, canonical URL, robots directive, Open Graph tags, and matching JSON-LD structured data. Production builds emit `robots.txt` and `sitemap.xml` from the same content data.
+- Route-level page metadata for query-based lesson, task, role, and product URLs: a unique title, summary, canonical URL, robots directive, and Open Graph tags. Production builds emit `robots.txt` and `sitemap.xml` from the same content data.
 - Deterministic knowledge checks whose attempts and completion progress are saved locally.
 - An Advanced Techniques Library with 12 sourced technique cards and practical examples.
 - Lesson completion, bookmarks, and local learning-progress overview.

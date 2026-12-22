@@ -21,7 +21,6 @@ import { lessonSectionId } from "./lib/lesson-navigation";
 import { parseRoute, routeHref, type RouteState, type View } from "./lib/route";
 import { productGuides } from "./data/product-guides";
 import { applyPageMeta, buildPageMeta } from "./lib/page-meta";
-import { applyStructuredData, buildStructuredData } from "./lib/structured-data";
 import type { Technique } from "./data/techniques";
 
 const nav: Array<{ id: View; label: string; icon: string }> = [{ id: "overview", label: "Overview", icon: "⌂" }, { id: "guide", label: "Learning guide", icon: "▤" }, { id: "tasks", label: "By task", icon: "▦" }, { id: "roles", label: "By profession", icon: "◉" }, { id: "products", label: "By AI tool", icon: "◇" }, { id: "search", label: "Search", icon: "⌕" }, { id: "lab", label: "Prompt Lab", icon: "⌘" }, { id: "evaluation", label: "Evaluation bench", icon: "◎" }, { id: "playground", label: "Local playground", icon: "◈" }, { id: "library", label: "My library", icon: "▣" }, { id: "techniques", label: "Techniques", icon: "✳" }, { id: "workflows", label: "Graph & loops", icon: "⌘" }];
@@ -102,9 +101,7 @@ export default function App() {
    taskId: view === "tasks" ? taskId : null,
    query: view === "search" ? searchQuery : ""
   };
-  const input = { origin: window.location.origin, route };
-  applyPageMeta(buildPageMeta(input), document);
-  applyStructuredData(buildStructuredData(input), document);
+  applyPageMeta(buildPageMeta({ origin: window.location.origin, route }), document);
  }, [view, lessonId, roleId, guideId, taskId, searchQuery]);
  const [compareRightId, setCompareRightId] = useState("");
  const prompt = useMemo(() => buildPrompt(draft), [draft]);

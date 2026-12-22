@@ -323,49 +323,6 @@ test("query-based content routes publish unique metadata, canonical URLs, and cr
   await expect(robots).toHaveAttribute("content", "noindex,follow");
   await expect(canonical).toHaveAttribute("href", origin + "/?view=search");
 
-  const jsonLd = page.locator('script[type="application/ld+json"]');
-  const readJsonLd = async () => JSON.parse((await jsonLd.textContent()) ?? "{}");
-
-  await page.goto("/");
-  await expect(jsonLd).toHaveCount(1);
-  expect(await readJsonLd()).toMatchObject({ "@type": "WebSite", name: "Promptcraft", url: origin + "/" });
-
-  await page.goto("/?lesson=zero-shot");
-  expect(await readJsonLd()).toMatchObject({
-    "@type": "LearningResource",
-    name: "Zero-shot prompting",
-    url: origin + "/?lesson=zero-shot",
-    dateModified: "2026-10-24"
-  });
-
-  await page.goto("/?view=tasks&task=classify-text");
-  expect(await readJsonLd()).toMatchObject({
-    "@type": "LearningResource",
-    learningResourceType: "Scenario",
-    url: origin + "/?view=tasks&task=classify-text"
-  });
-
-  await page.goto("/?view=roles&role=developer");
-  expect(await readJsonLd()).toMatchObject({
-    "@type": "LearningResource",
-    learningResourceType: "Learning path",
-    url: origin + "/?view=roles&role=developer"
-  });
-
-  await page.goto("/?view=products&guide=claude");
-  expect(await readJsonLd()).toMatchObject({
-    "@type": "Article",
-    headline: "Claude prompting guide",
-    url: origin + "/?view=products&guide=claude",
-    dateModified: "2026-10-28"
-  });
-
-  await page.goto("/?view=techniques");
-  expect(await readJsonLd()).toMatchObject({ "@type": "CollectionPage", url: origin + "/?view=techniques" });
-
-  await page.goto("/?view=search&q=context");
-  await expect(jsonLd).toHaveCount(0);
-
   const robotsResponse = await page.request.get("/robots.txt");
   expect(robotsResponse.ok()).toBe(true);
   expect(await robotsResponse.text()).toMatch(/Sitemap: https?:\/\/[^/]+\/sitemap\.xml/);
