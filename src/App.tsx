@@ -20,7 +20,7 @@ import SiteSearch from "./components/SiteSearch";
 import { lessonSectionId } from "./lib/lesson-navigation";
 import { parseRoute, routeHref, type RouteState, type View } from "./lib/route";
 import { productGuides } from "./data/product-guides";
-import { rolePaths } from "./data/roles";
+import { applyPageMeta, buildPageMeta } from "./lib/page-meta";
 import type { Technique } from "./data/techniques";
 
 const nav: Array<{ id: View; label: string; icon: string }> = [{ id: "overview", label: "Overview", icon: "⌂" }, { id: "guide", label: "Learning guide", icon: "▤" }, { id: "tasks", label: "By task", icon: "▦" }, { id: "roles", label: "By profession", icon: "◉" }, { id: "products", label: "By AI tool", icon: "◇" }, { id: "search", label: "Search", icon: "⌕" }, { id: "lab", label: "Prompt Lab", icon: "⌘" }, { id: "evaluation", label: "Evaluation bench", icon: "◎" }, { id: "playground", label: "Local playground", icon: "◈" }, { id: "library", label: "My library", icon: "▣" }, { id: "techniques", label: "Techniques", icon: "✳" }, { id: "workflows", label: "Graph & loops", icon: "⌘" }];
@@ -92,36 +92,17 @@ export default function App() {
   return () => window.removeEventListener("popstate", syncRoute);
  }, []);
  useEffect(() => {
-  if (typeof document === "undefined") return;
-  const base = "Promptcraft — Prompt Engineering Guide";
-  const defaultDescription = "Learn prompt engineering with source-linked lessons, practical examples, and exercises. Practice locally with optional in-browser AI.";
-  let title = base;
-  let description = defaultDescription;
-  if (view === "guide") {
-   const activeLesson = lessons.find((item) => item.id === lessonId) || lessons[0];
-   title = activeLesson.title + " · " + base;
-   description = activeLesson.summary;
-  } else if (view === "tasks") {
-   title = "Learn by task · " + base;
-   description = "Worked weak-versus-improved prompt scenarios for writing, studying, research, coding, data analysis, business, marketing, and everyday work.";
-  } else if (view === "roles") {
-   const role = rolePaths.find((item) => item.id === roleId);
-   title = (role ? role.title + " path" : "Learn by profession") + " · " + base;
-   description = role ? role.outcome : "Profession-based routes through the prompt engineering lessons for students, developers, writers, marketers, researchers, and founders.";
-  } else if (view === "products") {
-   const guide = productGuides.find((item) => item.id === guideId);
-   title = (guide ? guide.name + " prompting guide" : "Learn by AI") + " · " + base;
-   description = guide ? guide.summary : "Model-specific prompting differences for ChatGPT, Claude, Gemini, Copilot, DeepSeek, Qwen, Mistral, and more, linked to official documentation.";
-  } else if (view === "search") {
-   title = "Search · " + base;
-  } else if (view !== "overview") {
-   const item = nav.find((entry) => entry.id === view);
-   if (item) title = item.label + " · " + base;
-  }
-  document.title = title;
-  const meta = document.querySelector('meta[name="description"]');
-  if (meta) meta.setAttribute("content", description);
- }, [view, lessonId, roleId, guideId, searchQuery]);
+  if (typeof document === "undefined" || typeof window === "undefined") return;
+  const route: RouteState = {
+   view,
+   lessonId: view === "guide" ? lessonId : null,
+   roleId: view === "roles" ? roleId : null,
+   guideId: view === "products" ? guideId : null,
+   taskId: view === "tasks" ? taskId : null,
+   query: view === "search" ? searchQuery : ""
+  };
+  applyPageMeta(buildPageMeta({ origin: window.location.origin, route }), document);
+ }, [view, lessonId, roleId, guideId, taskId, searchQuery]);
  const [compareRightId, setCompareRightId] = useState("");
  const prompt = useMemo(() => buildPrompt(draft), [draft]);
  const checks = useMemo(() => validatePrompt(draft), [draft]);
