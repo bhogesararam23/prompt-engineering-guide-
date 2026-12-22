@@ -1,4 +1,4 @@
-import { lessons } from "./lessons";
+import { lessons } from "./lessons.ts";
 
 export type TaskArea = "Writing" | "Studying" | "Research" | "Coding" | "Data analysis" | "Business" | "Marketing" | "Everyday work";
 

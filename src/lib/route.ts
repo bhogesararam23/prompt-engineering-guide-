@@ -1,4 +1,4 @@
-import { lessonIdFromSearch } from "./lesson-navigation";
+import { lessonIdFromSearch } from "./lesson-navigation.ts";
 
 /** Every destination the single-page guide can address. */
 export type View =

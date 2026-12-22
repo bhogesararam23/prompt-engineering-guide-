@@ -1,4 +1,4 @@
-import { lessons } from "./lessons";
+import { lessons } from "./lessons.ts";
 
 export type ProductSource = {
   label: string;

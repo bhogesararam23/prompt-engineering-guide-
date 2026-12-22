@@ -1,9 +1,9 @@
-import { lessons } from "../data/lessons";
-import { taskGuides } from "../data/task-guides";
-import { rolePaths } from "../data/roles";
-import { productGuides } from "../data/product-guides";
-import { canonicalPath } from "./page-meta";
-import { routeHref } from "./route";
+import { lessons } from "../data/lessons.ts";
+import { taskGuides } from "../data/task-guides.ts";
+import { rolePaths } from "../data/roles.ts";
+import { productGuides } from "../data/product-guides.ts";
+import { canonicalPath } from "./page-meta.ts";
+import { routeHref } from "./route.ts";
 
 /** One indexable public URL and the date its content was last reviewed. */
 export type CrawlEntry = { path: string; lastmod?: string };

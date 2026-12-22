@@ -1,7 +1,7 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
-import { buildCrawlAssets, DEFAULT_SITE_ORIGIN } from "./src/lib/crawl-assets";
+import { buildCrawlAssets, DEFAULT_SITE_ORIGIN } from "./src/lib/crawl-assets.ts";
 
 const crawlAssetsPlugin: Plugin = {
   name: "crawl-assets",

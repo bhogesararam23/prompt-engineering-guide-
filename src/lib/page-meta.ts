@@ -1,8 +1,8 @@
-import { lessons } from "../data/lessons";
-import { taskGuides } from "../data/task-guides";
-import { rolePaths } from "../data/roles";
-import { productGuides } from "../data/product-guides";
-import { routeHref, type RouteState, type View } from "./route";
+import { lessons } from "../data/lessons.ts";
+import { taskGuides } from "../data/task-guides.ts";
+import { rolePaths } from "../data/roles.ts";
+import { productGuides } from "../data/product-guides.ts";
+import { routeHref, type RouteState, type View } from "./route.ts";
 
 /** Shared page identity and route-level metadata contract for the single-page guide. */
 

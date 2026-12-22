@@ -1,4 +1,4 @@
-import { lessons } from "../data/lessons";
+import { lessons } from "../data/lessons.ts";
 
 /** Returns only lesson IDs that exist in the published catalogue. */
 export function lessonIdFromSearch(search: string): string | null {

@@ -1,5 +1,5 @@
-import { crawlEntries, type CrawlEntry } from "./crawl-urls";
-import { normalizeOrigin } from "./page-meta";
+import { crawlEntries, type CrawlEntry } from "./crawl-urls.ts";
+import { normalizeOrigin } from "./page-meta.ts";
 
 /** Origin used when SITE_ORIGIN is not set. Matches the local preview address. */
 export const DEFAULT_SITE_ORIGIN = "http://localhost:4173";

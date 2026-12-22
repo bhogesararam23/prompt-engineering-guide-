@@ -1,5 +1,5 @@
-import { lessons } from "./lessons";
-import { taskGuides } from "./task-guides";
+import { lessons } from "./lessons.ts";
+import { taskGuides } from "./task-guides.ts";
 
 export type RolePath = {
   id: string;
