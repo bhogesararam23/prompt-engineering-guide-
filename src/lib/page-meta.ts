@@ -1,3 +1,4 @@
+import { lessons } from "../data/lessons";
 import { routeHref, type RouteState, type View } from "./route";
 
 /** Shared page identity and route-level metadata contract for the single-page guide. */
@@ -75,6 +76,21 @@ export function buildPageMeta({ origin, route }: BuildPageMetaInput): PageMeta {
       robots: "index,follow",
       ogType: "website"
     };
+  }
+  if (route.view === "guide" && route.lessonId) {
+    const lesson = lessons.find((item) => item.id === route.lessonId);
+    if (lesson) {
+      const href = routeHref({ view: "guide", lessonId: lesson.id });
+      const path = canonicalPath(href);
+      return {
+        title: lesson.title + " · " + SITE_TITLE,
+        description: lesson.summary,
+        canonicalPath: path,
+        canonicalUrl: canonicalUrl(origin, href),
+        robots: "index,follow",
+        ogType: "article"
+      };
+    }
   }
   const section = SECTIONS[route.view];
   const href = routeHref({ view: route.view });

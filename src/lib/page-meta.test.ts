@@ -37,6 +37,28 @@ describe("page metadata for overview and section routes", () => {
   });
 });
 
+describe("lesson route metadata", () => {
+  const origin = "https://example.org";
+
+  it("publishes the lesson title, summary, canonical lesson URL, and article type", () => {
+    expect(buildPageMeta({ origin, route: parseRoute("?lesson=zero-shot") })).toEqual({
+      title: "Zero-shot prompting · " + SITE_TITLE,
+      description: "Give a clear instruction without examples, then evaluate the result.",
+      canonicalPath: "/?lesson=zero-shot",
+      canonicalUrl: "https://example.org/?lesson=zero-shot",
+      robots: "index,follow",
+      ogType: "article"
+    });
+  });
+
+  it("falls back to the learning guide when an explicit lesson ID is unknown", () => {
+    const meta = buildPageMeta({ origin, route: { ...parseRoute("?view=guide"), lessonId: "missing-lesson" } });
+    expect(meta.title).toBe("Learning guide · " + SITE_TITLE);
+    expect(meta.canonicalPath).toBe("/?view=guide");
+    expect(meta.robots).toBe("index,follow");
+  });
+});
+
 describe("canonical URL helpers", () => {
   it("normalizes absolute http(s) origins and drops trailing paths or slashes", () => {
     expect(normalizeOrigin("https://example.org/")).toBe("https://example.org");
