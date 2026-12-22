@@ -21,7 +21,7 @@ The older implementation-focused roadmap has been preserved as the [Engineering 
 
 The lesson-navigation foundation now includes a structured metadata contract for all eight lessons (learning outcomes, prerequisite IDs, related lesson IDs, and the next lesson), shareable query-based lesson URLs, section anchors/table of contents, breadcrumbs, and previous/next navigation. Catalogue and URL helpers have automated integrity tests, and the browser suite covers direct entry, table-of-contents navigation, and continuing to the next lesson.
 
-This is a first slice of Phase 1—not a claim that the phase exit gate is complete. Remaining work includes a fuller mobile/keyboard/screen-reader audit, route-level page metadata and crawlability decisions, content review dates/ownership, and usability feedback from learners.
+This is a first slice of Phase 1—not a claim that the phase exit gate is complete. Remaining work includes a fuller mobile/keyboard/screen-reader audit, the static-generation or pre-rendering decision, content ownership, a correction process, and usability feedback from learners.
 
 ## Rules for prioritization
 
@@ -54,6 +54,18 @@ Remaining work from this checkpoint: route-level page metadata and crawlability 
 Lesson pages, task scenarios, and role paths now carry editorial review metadata. Every lesson, task scenario, and role path records a `lastReviewed` date and a `reviewDue` date (annual cadence for core principles, matching the roadmap review policy). `validateLessons()`, `validateTaskGuides()`, and `validateRolePaths()` check unique IDs, valid dates, a review window that ends after it starts, content links, and source presence for lessons; unit tests also confirm none is overdue as of the current review snapshot. Each page shows the review window and adds a visible notice when the content is past its review-due date. The same contract already applied to AI product guides now covers the foundation lessons, the task library, and the role paths.
 
 Remaining work: named reviewers, a public correction/feedback route, and a scheduled review process.
+
+## Crawlability and route metadata checkpoint
+
+Query-based lesson, task, role, product, and section URLs now publish route-level metadata: a unique title, description, canonical URL, robots directive, and Open Graph title, description, URL, and type. `src/lib/page-meta.ts` derives this from the same typed content data used by the pages, and `App.tsx` writes it to the document head on every route change. Lesson, task, role, and product detail pages use `index,follow` with the content title and summary. Search results and personal workspace tools (Prompt Lab, Evaluation bench, Local playground, My library, Graph & loops) use `noindex,follow`. Search canonicals drop the `q` value, and unknown detail IDs keep the section list metadata, so stale links do not create duplicate indexable pages. The `?view=guide` alias canonicalizes to the first lesson URL.
+
+Production builds emit `robots.txt` and `sitemap.xml` from the same content data. The sitemap lists the overview, section lists, and every lesson, task scenario, role path, and product guide with its review date as `lastmod`; query separators are XML-escaped. Set `SITE_ORIGIN` to the public origin for deployment builds. Local builds fall back to `http://localhost:4173` and print a warning when the variable is unset.
+
+Unit tests cover every metadata resolver, the document head applier, the crawl inventory, and the robots/sitemap generators. A Playwright journey checks the metadata and crawl assets for lesson, task, role, product, and search URLs.
+
+Decisions and remaining work:
+- Route metadata is applied in the browser. Crawlers that do not execute JavaScript still read only the static overview head tags and the sitemap. The decision between static generation and pre-rendering for content pages remains open.
+- Structured data, a custom not-found page, redirect rules for moved content, and Search Console setup remain open.
 
 ## Accessibility implementation checkpoint
 
