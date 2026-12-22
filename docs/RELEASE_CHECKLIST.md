@@ -36,5 +36,7 @@ These are release gates, not claims of completion.
 - [ ] Decide where the frontend and optional API will be hosted.
 - [ ] Configure the static host to serve the Vite production build output, not source files.
 - [ ] If deploying the API remotely, configure HTTPS, authentication, allowed origins, database persistence, backups, and monitoring.
+- [ ] Set `SITE_ORIGIN` to the public origin before the production build so `robots.txt` and `sitemap.xml` point at the deployed domain.
 - [ ] Verify SPA fallback and base-path behavior on the actual hosting domain.
+- [ ] Open `robots.txt`, `sitemap.xml`, and a direct query-based lesson, task, role, and product URL on the deployed site, and confirm the title, description, canonical URL, and robots directive.
 - [ ] Tag a release only after the above gates are completed or explicitly scoped out.
