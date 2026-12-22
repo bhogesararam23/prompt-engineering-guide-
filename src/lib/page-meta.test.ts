@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPageMeta, canonicalPath, canonicalUrl, DEFAULT_DESCRIPTION, normalizeOrigin, SITE_TITLE } from "./page-meta";
+import { applyPageMeta, buildPageMeta, canonicalPath, canonicalUrl, DEFAULT_DESCRIPTION, normalizeOrigin, SITE_TITLE } from "./page-meta";
 import { parseRoute, routeHref, type View } from "./route";
 
 describe("page metadata for overview and section routes", () => {
@@ -143,6 +143,59 @@ describe("crawl directives for search and workspace routes", () => {
     for (const view of ["guide", "tasks", "roles", "products", "techniques"] as const) {
       expect(buildPageMeta({ origin, route: parseRoute(routeHref({ view })) }).robots).toBe("index,follow");
     }
+  });
+});
+
+class FakeElement {
+  attrs: Record<string, string> = {};
+  constructor(public tag: string) {}
+  setAttribute(name: string, value: string) {
+    this.attrs[name] = value;
+  }
+}
+
+function createFakeDocument() {
+  const nodes: FakeElement[] = [];
+  const doc = {
+    title: "",
+    nodes,
+    head: { appendChild(element: FakeElement) { nodes.push(element); return element; } },
+    createElement(tag: string) { return new FakeElement(tag); },
+    querySelector(selector: string) {
+      const match = /^([a-z]+)\[([a-z-]+)="([^"]+)"\]$/i.exec(selector);
+      if (!match) return null;
+      const [, tag, attribute, value] = match;
+      return nodes.find((node) => node.tag === tag && node.attrs[attribute] === value) ?? null;
+    }
+  };
+  return doc;
+}
+
+describe("document head applier", () => {
+  it("writes the title, description, robots, canonical URL, and Open Graph tags", () => {
+    const doc = createFakeDocument();
+    const meta = buildPageMeta({ origin: "https://example.org", route: parseRoute("?lesson=context") });
+    applyPageMeta(meta, doc as unknown as Document);
+    expect(doc.title).toBe(meta.title);
+    expect(doc.querySelector('meta[name="description"]')?.attrs.content).toBe(meta.description);
+    expect(doc.querySelector('meta[name="robots"]')?.attrs.content).toBe("index,follow");
+    expect(doc.querySelector('meta[property="og:title"]')?.attrs.content).toBe(meta.title);
+    expect(doc.querySelector('meta[property="og:description"]')?.attrs.content).toBe(meta.description);
+    expect(doc.querySelector('meta[property="og:url"]')?.attrs.content).toBe("https://example.org/?lesson=context");
+    expect(doc.querySelector('meta[property="og:type"]')?.attrs.content).toBe("article");
+    expect(doc.querySelector('link[rel="canonical"]')?.attrs.href).toBe("https://example.org/?lesson=context");
+  });
+
+  it("updates existing head tags in place when the route changes", () => {
+    const doc = createFakeDocument();
+    applyPageMeta(buildPageMeta({ origin: "https://example.org", route: parseRoute("?lesson=context") }), doc as unknown as Document);
+    const countBefore = doc.nodes.length;
+    applyPageMeta(buildPageMeta({ origin: "https://example.org", route: parseRoute("?view=tasks&task=classify-text") }), doc as unknown as Document);
+    expect(doc.nodes.length).toBe(countBefore);
+    expect(doc.title).toContain("Classify or label text");
+    expect(doc.querySelector('link[rel="canonical"]')?.attrs.href).toBe("https://example.org/?view=tasks&task=classify-text");
+    expect(doc.nodes.filter((node) => node.tag === "link")).toHaveLength(1);
+    expect(doc.nodes.filter((node) => node.tag === "meta")).toHaveLength(6);
   });
 });
 

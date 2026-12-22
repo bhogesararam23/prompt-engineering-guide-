@@ -155,3 +155,35 @@ export function buildPageMeta({ origin, route }: BuildPageMetaInput): PageMeta {
     ogType: "website"
   };
 }
+
+function upsertMeta(doc: Document, attribute: "name" | "property", key: string, content: string): void {
+  let element = doc.querySelector('meta[' + attribute + '="' + key + '"]') as HTMLMetaElement | null;
+  if (!element) {
+    element = doc.createElement("meta");
+    element.setAttribute(attribute, key);
+    doc.head.appendChild(element);
+  }
+  element.setAttribute("content", content);
+}
+
+function upsertCanonical(doc: Document, href: string): void {
+  let link = doc.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+  if (!link) {
+    link = doc.createElement("link");
+    link.setAttribute("rel", "canonical");
+    doc.head.appendChild(link);
+  }
+  link.setAttribute("href", href);
+}
+
+/** Applies route metadata to the document head: title, description, robots, canonical, and Open Graph tags. */
+export function applyPageMeta(meta: PageMeta, doc: Document = document): void {
+  doc.title = meta.title;
+  upsertMeta(doc, "name", "description", meta.description);
+  upsertMeta(doc, "name", "robots", meta.robots);
+  upsertMeta(doc, "property", "og:title", meta.title);
+  upsertMeta(doc, "property", "og:description", meta.description);
+  upsertMeta(doc, "property", "og:url", meta.canonicalUrl);
+  upsertMeta(doc, "property", "og:type", meta.ogType);
+  upsertCanonical(doc, meta.canonicalUrl);
+}
