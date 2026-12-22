@@ -309,6 +309,15 @@ test("query-based content routes publish unique metadata, canonical URLs, and cr
   await expect(canonical).toHaveAttribute("href", origin + "/?view=products&guide=claude");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Anthropic's assistant/);
 
+  await page.goto("/?view=guide");
+  await expect(page).toHaveTitle("Anatomy of a useful prompt · Promptcraft — Prompt Engineering Guide");
+  await expect(canonical).toHaveAttribute("href", origin + "/?lesson=anatomy");
+  await expect(robots).toHaveAttribute("content", "index,follow");
+
+  await page.goto("/?lesson=not-a-lesson");
+  await expect(page).toHaveTitle("Promptcraft — Prompt Engineering Guide");
+  await expect(canonical).toHaveAttribute("href", origin + "/");
+
   await page.goto("/?view=search&q=context");
   await expect(page).toHaveTitle("Search · Promptcraft — Prompt Engineering Guide");
   await expect(robots).toHaveAttribute("content", "noindex,follow");
