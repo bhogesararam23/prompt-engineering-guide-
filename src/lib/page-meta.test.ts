@@ -1,4 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { lessons } from "../data/lessons";
+import { taskGuides } from "../data/task-guides";
+import { rolePaths } from "../data/roles";
+import { productGuides } from "../data/product-guides";
+import { crawlEntries } from "./crawl-urls";
 import { applyPageMeta, buildPageMeta, canonicalPath, canonicalUrl, DEFAULT_DESCRIPTION, normalizeOrigin, SITE_NAME, SITE_TITLE } from "./page-meta";
 import { parseRoute, routeHref, type View } from "./route";
 
@@ -197,6 +202,47 @@ describe("document head applier", () => {
     expect(doc.querySelector('link[rel="canonical"]')?.attrs.href).toBe("https://example.org/?view=tasks&task=classify-text");
     expect(doc.nodes.filter((node) => node.tag === "link")).toHaveLength(1);
     expect(doc.nodes.filter((node) => node.tag === "meta")).toHaveLength(7);
+  });
+});
+
+describe("metadata integrity across the published catalogue", () => {
+  const origin = "https://example.org";
+
+  it("gives every lesson, task, role, and product detail a unique indexable article head", () => {
+    const detailRoutes = [
+      ...lessons.map((lesson) => ({ route: parseRoute("?lesson=" + lesson.id), expected: "/?lesson=" + lesson.id })),
+      ...taskGuides.map((task) => ({ route: parseRoute("?view=tasks&task=" + task.id), expected: "/?view=tasks&task=" + task.id })),
+      ...rolePaths.map((role) => ({ route: parseRoute("?view=roles&role=" + role.id), expected: "/?view=roles&role=" + role.id })),
+      ...productGuides.map((guide) => ({ route: parseRoute("?view=products&guide=" + guide.id), expected: "/?view=products&guide=" + guide.id }))
+    ];
+    const metas = detailRoutes.map(({ route, expected }) => {
+      const meta = buildPageMeta({ origin, route });
+      expect(meta.canonicalPath).toBe(expected);
+      expect(meta.canonicalUrl).toBe(origin + expected);
+      expect(meta.robots).toBe("index,follow");
+      expect(meta.ogType).toBe("article");
+      expect(meta.description.length).toBeGreaterThan(20);
+      return meta;
+    });
+    expect(new Set(metas.map((meta) => meta.title)).size).toBe(metas.length);
+    expect(new Set(metas.map((meta) => meta.canonicalPath)).size).toBe(metas.length);
+  });
+
+  it("includes every overview, section list, and detail canonical path in the crawl inventory", () => {
+    const indexPath = (route: ReturnType<typeof parseRoute>) => buildPageMeta({ origin, route }).canonicalPath;
+    const crawlPaths = new Set(crawlEntries().map((entry) => entry.path));
+    const indexable = [
+      parseRoute(""),
+      parseRoute("?view=tasks"),
+      parseRoute("?view=roles"),
+      parseRoute("?view=products"),
+      parseRoute("?view=techniques"),
+      ...lessons.map((lesson) => parseRoute("?lesson=" + lesson.id)),
+      ...taskGuides.map((task) => parseRoute("?view=tasks&task=" + task.id)),
+      ...rolePaths.map((role) => parseRoute("?view=roles&role=" + role.id)),
+      ...productGuides.map((guide) => parseRoute("?view=products&guide=" + guide.id))
+    ];
+    for (const route of indexable) expect(crawlPaths.has(indexPath(route))).toBe(true);
   });
 });
 
